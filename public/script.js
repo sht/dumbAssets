@@ -352,6 +352,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // Data Functions
     async function loadAssets() {
         try {
+            // Show skeleton loader for asset list
+            if (assetList) {
+                showSkeletonLoader();
+            }
+
             const apiBaseUrl = globalThis.getApiBaseUrl();
             const response = await fetch(`${apiBaseUrl}/api/assets`, {
                 credentials: 'include'
@@ -384,6 +389,11 @@ document.addEventListener('DOMContentLoaded', () => {
             subAssets = await response.json();
             updateState(assets, subAssets);
             updateListState(assets, subAssets, selectedAssetId);
+
+            // Only render if we're viewing a sub-asset
+            if (selectedSubAssetId) {
+                renderAssetDetails(selectedSubAssetId, true);
+            }
         } catch (error) {
             globalThis.logError('Error loading sub-assets:', error.message);
             subAssets = [];
@@ -394,12 +404,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Load both assets and sub-assets
     async function loadAllData() {
+        // Show skeleton loaders while data is loading
+        showSkeletonLoader();
+        showAssetDetailsSkeleton();
+
         await Promise.all([loadAssets(), loadSubAssets()]);
     }
 
     // Also add a dedicated refresh function to reload data without resetting the UI
     async function refreshAllData() {
         try {
+            // Show skeleton loaders while refreshing
+            if (assetList) {
+                showSkeletonLoader();
+            }
+            if (assetDetails) {
+                showAssetDetailsSkeleton();
+            }
+
             const loadPromises = [loadAssets(), loadSubAssets()];
             await Promise.all(loadPromises);
             return true;
@@ -721,11 +743,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function renderSubAssets(parentAssetId) {
         if (!subAssetContainer || !subAssetList) return;
-        
+
         // Get sub-assets for this parent
         const parentSubAssets = subAssets.filter(sa => sa.parentId === parentAssetId && !sa.parentSubId);
-        
-        
+
+
         // Render the sub-asset header (the + Add Component button)
         const subAssetHeader = subAssetContainer.querySelector('.sub-asset-header');
         if (subAssetHeader) {
@@ -737,12 +759,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 addSubAssetBtn.onclick = () => modalManager.openSubAssetModal(null, parentAssetId);
             }
         }
-        
+
         // Render the sub-asset list
         if (parentSubAssets.length === 0) {
             subAssetList.innerHTML = `
-            <div class="empty-state">
-                <p>No components found. Add your first component.</p>
+            <div class="empty-state-container">
+                <div class="empty-state-icon">
+                    <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-13h2v6h-2zm0 8h2v2h-2z"/>
+                    </svg>
+                </div>
+                <h3>No Components Yet</h3>
+                <p>Add your first component to this asset.</p>
+                <button class="action-button" onclick="modalManager.openSubAssetModal(null, '${parentAssetId}')">Add Component</button>
             </div>
             `;
         } else {
@@ -752,9 +781,56 @@ document.addEventListener('DOMContentLoaded', () => {
                 subAssetList.appendChild(subAssetElement);
             });
         }
-        
+
         // Show or hide the container
         subAssetContainer.classList.remove('hidden');
+    }
+
+    // Function to show skeleton loader for asset list
+    function showSkeletonLoader() {
+        if (!assetList) return;
+
+        assetList.innerHTML = `
+            <div class="skeleton-loader">
+                <div class="skeleton-item">
+                    <div class="skeleton-bar skeleton-bar-title"></div>
+                    <div class="skeleton-bar skeleton-bar-medium"></div>
+                    <div class="skeleton-bar skeleton-bar-short"></div>
+                </div>
+                <div class="skeleton-item">
+                    <div class="skeleton-bar skeleton-bar-title"></div>
+                    <div class="skeleton-bar skeleton-bar-medium"></div>
+                    <div class="skeleton-bar skeleton-bar-short"></div>
+                </div>
+                <div class="skeleton-item">
+                    <div class="skeleton-bar skeleton-bar-title"></div>
+                    <div class="skeleton-bar skeleton-bar-medium"></div>
+                    <div class="skeleton-bar skeleton-bar-short"></div>
+                </div>
+            </div>
+        `;
+    }
+
+    // Function to show skeleton loader for asset details
+    function showAssetDetailsSkeleton() {
+        if (!assetDetails) return;
+
+        assetDetails.innerHTML = `
+            <div class="skeleton-loader">
+                <div class="skeleton-item">
+                    <div class="skeleton-bar skeleton-bar-title" style="height: 2rem; width: 70%;"></div>
+                    <div class="skeleton-bar skeleton-bar-medium"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar skeleton-bar-short"></div>
+                </div>
+                <div class="skeleton-item">
+                    <div class="skeleton-bar skeleton-bar-title"></div>
+                    <div class="skeleton-bar skeleton-bar-medium"></div>
+                    <div class="skeleton-bar"></div>
+                    <div class="skeleton-bar skeleton-bar-short"></div>
+                </div>
+            </div>
+        `;
     }
 
     function createSubAssetElement(subAsset) {
@@ -765,33 +841,57 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         
         // Check warranty expiration
-        let warrantyDot = '';
+        let warrantyStatus = '';
         if (subAsset.warranty && subAsset.warranty.expirationDate) {
             const expDate = new Date(formatDate(subAsset.warranty.expirationDate));
             const now = new Date();
             const diff = (expDate - now) / (1000 * 60 * 60 * 24); // difference in days
-            
+
             if (diff < 0) {
                 // Warranty has expired
-                warrantyDot = `<div class="warranty-expired-icon">
-                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <line x1="15" y1="9" x2="9" y2="15" />
-                        <line x1="9" y1="9" x2="15" y2="15" />
-                    </svg>
+                warrantyStatus = `
+                <div class="warranty-status">
+                    <div class="warranty-expired-icon" aria-label="Expired">
+                        <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10" />
+                            <line x1="15" y1="9" x2="9" y2="15" />
+                            <line x1="9" y1="9" x2="15" y2="15" />
+                        </svg>
+                    </div>
+                    <span class="warranty-text">Expired</span>
                 </div>`;
             } else if (diff >= 0 && diff <= 30) {
-                warrantyDot = '<div class="warranty-expiring-dot"></div>';
+                warrantyStatus = `
+                <div class="warranty-status">
+                    <div class="warranty-dot warranty-expiring-dot" aria-label="Expiring Soon"></div>
+                    <span class="warranty-text">Expiring Soon</span>
+                </div>`;
             } else if (diff > 30 && diff <= 60) {
-                warrantyDot = '<div class="warranty-warning-dot"></div>';
+                warrantyStatus = `
+                <div class="warranty-status">
+                    <div class="warranty-dot warranty-warning-dot" aria-label="Expiring Soon"></div>
+                    <span class="warranty-text">Expiring Soon</span>
+                </div>`;
+            } else {
+                warrantyStatus = `
+                <div class="warranty-status">
+                    <div class="warranty-dot" style="background: #10b981;" aria-label="Valid"></div>
+                    <span class="warranty-text">Valid</span>
+                </div>`;
             }
+        } else if (subAsset.warranty?.isLifetime) {
+            warrantyStatus = `
+            <div class="warranty-status">
+                <div class="warranty-dot" style="background: #8b5cf6;" aria-label="Lifetime"></div>
+                <span class="warranty-text">Lifetime</span>
+            </div>`;
         }
         
         // Create header with name and actions
         const details = document.createElement('div');
         details.className = 'sub-asset-details';
         details.innerHTML = `
-            ${warrantyDot}
+            ${warrantyStatus}
             <div class="sub-asset-title">${subAsset.name}</div>
             <div class="sub-asset-actions">
                 <button class="edit-sub-btn" data-id="${subAsset.id}" title="Edit">
@@ -934,33 +1034,57 @@ document.addEventListener('DOMContentLoaded', () => {
                     childElement.className = 'sub-asset-item child';
                     
                     // Check warranty expiration for child
-                    let childWarrantyDot = '';
+                    let childWarrantyStatus = '';
                     if (child.warranty && child.warranty.expirationDate) {
                         const expDate = new Date(formatDate(child.warranty.expirationDate));
                         const now = new Date();
                         const diff = (expDate - now) / (1000 * 60 * 60 * 24);
-                        
+
                         if (diff < 0) {
                             // Warranty has expired
-                            childWarrantyDot = `<div class="warranty-expired-icon">
-                                <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
-                                    <circle cx="12" cy="12" r="10" />
-                                    <line x1="15" y1="9" x2="9" y2="15" />
-                                    <line x1="9" y1="9" x2="15" y2="15" />
-                                </svg>
+                            childWarrantyStatus = `
+                            <div class="warranty-status">
+                                <div class="warranty-expired-icon" aria-label="Expired">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+                                        <circle cx="12" cy="12" r="10" />
+                                        <line x1="15" y1="9" x2="9" y2="15" />
+                                        <line x1="9" y1="9" x2="15" y2="15" />
+                                    </svg>
+                                </div>
+                                <span class="warranty-text">Expired</span>
                             </div>`;
                         } else if (diff >= 0 && diff <= 30) {
-                            childWarrantyDot = '<div class="warranty-expiring-dot"></div>';
+                            childWarrantyStatus = `
+                            <div class="warranty-status">
+                                <div class="warranty-dot warranty-expiring-dot" aria-label="Expiring Soon"></div>
+                                <span class="warranty-text">Expiring Soon</span>
+                            </div>`;
                         } else if (diff > 30 && diff <= 60) {
-                            childWarrantyDot = '<div class="warranty-warning-dot"></div>';
+                            childWarrantyStatus = `
+                            <div class="warranty-status">
+                                <div class="warranty-dot warranty-warning-dot" aria-label="Expiring Soon"></div>
+                                <span class="warranty-text">Expiring Soon</span>
+                            </div>`;
+                        } else {
+                            childWarrantyStatus = `
+                            <div class="warranty-status">
+                                <div class="warranty-dot" style="background: #10b981;" aria-label="Valid"></div>
+                                <span class="warranty-text">Valid</span>
+                            </div>`;
                         }
+                    } else if (child.warranty?.isLifetime) {
+                        childWarrantyStatus = `
+                        <div class="warranty-status">
+                            <div class="warranty-dot" style="background: #8b5cf6;" aria-label="Lifetime"></div>
+                            <span class="warranty-text">Lifetime</span>
+                        </div>`;
                     }
                     
                     // Create child header
                     const childDetails = document.createElement('div');
                     childDetails.className = 'sub-asset-details';
                     childDetails.innerHTML = `
-                        ${childWarrantyDot}
+                        ${childWarrantyStatus}
                         <div class="sub-asset-title">${child.name}</div>
                         <div class="sub-asset-actions">
                             <button class="edit-sub-btn" data-id="${child.id}" title="Edit">

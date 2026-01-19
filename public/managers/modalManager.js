@@ -718,16 +718,23 @@ export class ModalManager {
     setupAssetFormSubmission() {
         this.assetForm.onsubmit = (e) => {
             e.preventDefault();
+
+            // Validate form before submitting
+            if (!this.validateAssetForm()) {
+                this.setButtonLoading(this.assetSaveBtn, false);
+                return;
+            }
+
             this.setButtonLoading(this.assetSaveBtn, true);
-            
+
             const newAssetData = this.collectAssetFormData();
-            
+
             // Combine with existing asset data to preserve file lists
             const assetToProcess = {
                 ...this.currentAsset,
                 ...newAssetData
             };
-            
+
             this.handleFileUploads(assetToProcess, this.isEditMode)
                 .then(updatedAsset => this.saveAsset(updatedAsset))
                 .finally(() => this.setButtonLoading(this.assetSaveBtn, false));
@@ -737,27 +744,23 @@ export class ModalManager {
     setupSubAssetFormSubmission() {
         this.subAssetForm.onsubmit = (e) => {
             e.preventDefault();
+
+            // Validate form before submitting
+            if (!this.validateSubAssetForm()) {
+                this.setButtonLoading(this.subAssetSaveBtn, false);
+                return;
+            }
+
             this.setButtonLoading(this.subAssetSaveBtn, true);
 
             const newSubAssetData = this.collectSubAssetFormData();
 
-            if (!newSubAssetData.name || !newSubAssetData.name.trim()) {
-                globalThis.toaster.show('Name is required. Please try again.', 'error');
-                this.setButtonLoading(this.subAssetSaveBtn, false);
-                return;
-            }
-            if (!newSubAssetData.parentId || !newSubAssetData.parentId.trim()) {
-                globalThis.toaster.show('Parent ID is required. Please try again.', 'error');
-                this.setButtonLoading(this.subAssetSaveBtn, false);
-                return;
-            }
-            
             // Combine with existing sub-asset data to preserve file lists
             const subAssetToProcess = {
                 ...this.currentSubAsset,
                 ...newSubAssetData
             };
-            
+
             this.handleFileUploads(subAssetToProcess, this.isEditMode, true)
                 .then(updatedSubAsset => this.saveSubAsset(updatedSubAsset))
                 .finally(() => this.setButtonLoading(this.subAssetSaveBtn, false));
@@ -991,5 +994,122 @@ export class ModalManager {
         this.deleteSubPhoto = false;
         this.deleteSubReceipt = false;
         this.deleteSubManual = false;
+    }
+
+    validateAssetForm() {
+        let isValid = true;
+
+        // Clear previous validation states
+        this.clearValidationErrors();
+
+        // Validate required fields
+        const nameInput = document.getElementById('assetName');
+        if (!nameInput.value.trim()) {
+            this.markFieldAsInvalid(nameInput, 'Name is required');
+            isValid = false;
+        }
+
+        // Validate numeric fields if present
+        const priceInput = document.getElementById('assetPrice');
+        if (priceInput.value && isNaN(parseFloat(priceInput.value))) {
+            this.markFieldAsInvalid(priceInput, 'Price must be a valid number');
+            isValid = false;
+        }
+
+        const quantityInput = document.getElementById('assetQuantity');
+        if (quantityInput.value && (isNaN(parseInt(quantityInput.value)) || parseInt(quantityInput.value) < 1)) {
+            this.markFieldAsInvalid(quantityInput, 'Quantity must be a positive number');
+            isValid = false;
+        }
+
+        // Validate date fields if present
+        const purchaseDateInput = document.getElementById('assetPurchaseDate');
+        if (purchaseDateInput.value && !this.isValidDate(purchaseDateInput.value)) {
+            this.markFieldAsInvalid(purchaseDateInput, 'Please enter a valid date');
+            isValid = false;
+        }
+
+        const warrantyExpirationInput = document.getElementById('assetWarrantyExpiration');
+        if (warrantyExpirationInput.value && !this.isValidDate(warrantyExpirationInput.value)) {
+            this.markFieldAsInvalid(warrantyExpirationInput, 'Please enter a valid date');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    validateSubAssetForm() {
+        let isValid = true;
+
+        // Clear previous validation states
+        this.clearValidationErrors();
+
+        // Validate required fields
+        const nameInput = document.getElementById('subAssetName');
+        if (!nameInput.value.trim()) {
+            this.markFieldAsInvalid(nameInput, 'Name is required');
+            isValid = false;
+        }
+
+        const parentIdInput = document.getElementById('parentAssetId');
+        if (!parentIdInput.value.trim()) {
+            this.markFieldAsInvalid(parentIdInput, 'Parent ID is required');
+            isValid = false;
+        }
+
+        // Validate numeric fields if present
+        const priceInput = document.getElementById('subAssetPurchasePrice');
+        if (priceInput.value && isNaN(parseFloat(priceInput.value))) {
+            this.markFieldAsInvalid(priceInput, 'Price must be a valid number');
+            isValid = false;
+        }
+
+        const quantityInput = document.getElementById('subAssetQuantity');
+        if (quantityInput.value && (isNaN(parseInt(quantityInput.value)) || parseInt(quantityInput.value) < 1)) {
+            this.markFieldAsInvalid(quantityInput, 'Quantity must be a positive number');
+            isValid = false;
+        }
+
+        // Validate date fields if present
+        const purchaseDateInput = document.getElementById('subAssetPurchaseDate');
+        if (purchaseDateInput.value && !this.isValidDate(purchaseDateInput.value)) {
+            this.markFieldAsInvalid(purchaseDateInput, 'Please enter a valid date');
+            isValid = false;
+        }
+
+        return isValid;
+    }
+
+    markFieldAsInvalid(field, errorMessage) {
+        field.classList.add('invalid');
+
+        // Create or update error message element
+        let errorElement = field.parentNode.querySelector('.form-error');
+        if (!errorElement) {
+            errorElement = document.createElement('div');
+            errorElement.className = 'form-error';
+            field.parentNode.appendChild(errorElement);
+        }
+        errorElement.textContent = errorMessage;
+    }
+
+    clearValidationErrors() {
+        // Remove invalid class and error messages from all fields
+        const invalidFields = this.assetForm.querySelectorAll('.invalid');
+        invalidFields.forEach(field => field.classList.remove('invalid'));
+
+        const errorMessages = this.assetForm.querySelectorAll('.form-error');
+        errorMessages.forEach(msg => msg.remove());
+
+        const subInvalidFields = this.subAssetForm.querySelectorAll('.invalid');
+        subInvalidFields.forEach(field => field.classList.remove('invalid'));
+
+        const subErrorMessages = this.subAssetForm.querySelectorAll('.form-error');
+        subErrorMessages.forEach(msg => msg.remove());
+    }
+
+    isValidDate(dateString) {
+        const date = new Date(dateString);
+        return date instanceof Date && !isNaN(date) && dateString.match(/^\d{4}-\d{2}-\d{2}$/);
     }
 } 

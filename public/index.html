@@ -111,8 +111,18 @@
                     </div>
                     <div class="asset-list" id="assetList">
                         <!-- Assets will be listed here dynamically -->
-                        <div class="empty-state">
-                            <p>No assets found. Add your first asset to get started.</p>
+                        <div class="empty-state-container">
+                            <div class="empty-state-icon">
+                                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M20 7h-4a2 2 0 0 0-2 2v9a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V9a2 2 0 0 0-2-2H4"></path>
+                                    <path d="M16 5V3a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v2"></path>
+                                    <path d="M12 11v6"></path>
+                                    <path d="M9 14h6"></path>
+                                </svg>
+                            </div>
+                            <h3>No Assets Yet</h3>
+                            <p>Start tracking your physical assets. Click the button below to add your first asset.</p>
+                            <button class="action-button" onclick="openAssetModal()">Add First Asset</button>
                         </div>
                     </div>
                 </div>
