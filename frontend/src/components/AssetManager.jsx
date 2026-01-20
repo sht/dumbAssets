@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
-import FlatCard from '../components/FlatCard';
-import FlatButton from '../components/FlatButton';
-import FlatInput from '../components/FlatInput';
+import GlassCard from '../components/GlassCard';
+import GlassButton from '../components/GlassButton';
+import GlassInput from '../components/GlassInput';
 import { assetService } from '../services/api';
 
 const AssetManager = () => {
@@ -136,7 +136,7 @@ const AssetManager = () => {
         <>
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold">Asset Manager</h2>
-            <FlatButton
+            <GlassButton
               variant="primary"
               onClick={() => {
                 setEditingAsset(null);
@@ -145,12 +145,12 @@ const AssetManager = () => {
               }}
             >
               Add New Asset
-            </FlatButton>
+            </GlassButton>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {assets.map(asset => (
-              <FlatCard key={asset.id} className="p-4">
+              <GlassCard key={asset.id} className="p-4">
                 <h3 className="text-lg font-semibold">{asset.name}</h3>
                 <p>{asset.manufacturer} - {asset.modelNumber}</p>
                 <p className="text-sm mt-2">Serial: {asset.serialNumber}</p>
@@ -158,34 +158,34 @@ const AssetManager = () => {
                 <p className="text-sm">Price: ${asset.price}</p>
 
                 <div className="mt-4 flex space-x-2">
-                  <FlatButton
+                  <GlassButton
                     variant="primary"
                     onClick={() => handleEdit(asset)}
                     className="text-xs"
                   >
                     Edit
-                  </FlatButton>
-                  <FlatButton
+                  </GlassButton>
+                  <GlassButton
                     variant="danger"
                     onClick={() => handleDelete(asset.id)}
                     className="text-xs"
                   >
                     Delete
-                  </FlatButton>
+                  </GlassButton>
                 </div>
-              </FlatCard>
+              </GlassCard>
             ))}
           </div>
         </>
       ) : (
-        <FlatCard className="p-6">
+        <GlassCard className="p-6">
           <h2 className="text-2xl font-bold mb-6">
             {editingAsset ? 'Edit Asset' : 'Add New Asset'}
           </h2>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FlatInput
+          <form onSubmit={handleSubmit} className="space-y-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <GlassInput
                 label="Asset Name *"
                 name="name"
                 value={formData.name}
@@ -193,28 +193,28 @@ const AssetManager = () => {
                 required
               />
 
-              <FlatInput
+              <GlassInput
                 label="Manufacturer"
                 name="manufacturer"
                 value={formData.manufacturer}
                 onChange={handleInputChange}
               />
 
-              <FlatInput
+              <GlassInput
                 label="Model Number"
                 name="modelNumber"
                 value={formData.modelNumber}
                 onChange={handleInputChange}
               />
 
-              <FlatInput
+              <GlassInput
                 label="Serial Number"
                 name="serialNumber"
                 value={formData.serialNumber}
                 onChange={handleInputChange}
               />
 
-              <FlatInput
+              <GlassInput
                 label="Purchase Date"
                 name="purchaseDate"
                 type="date"
@@ -222,7 +222,7 @@ const AssetManager = () => {
                 onChange={handleInputChange}
               />
 
-              <FlatInput
+              <GlassInput
                 label="Price ($)"
                 name="price"
                 type="number"
@@ -233,25 +233,26 @@ const AssetManager = () => {
             </div>
 
             <div>
-              <label className="block mb-2">Description</label>
+              <label className="block mb-2 text-sm font-medium text-gray-700">Description</label>
               <textarea
                 name="description"
+                placeholder="Enter asset description..."
                 value={formData.description}
                 onChange={handleInputChange}
-                className="w-full p-3 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-                rows="3"
+                className="glass-input w-full p-3"
+                rows="4"
               />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <FlatInput
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <GlassInput
                 label="Warranty Scope"
                 name="warranty.scope"
                 value={formData.warranty.scope}
                 onChange={handleInputChange}
               />
 
-              <FlatInput
+              <GlassInput
                 label="Warranty Expiration"
                 name="warranty.expirationDate"
                 type="date"
@@ -261,23 +262,23 @@ const AssetManager = () => {
             </div>
 
             <div className="flex space-x-4 pt-4">
-              <FlatButton
+              <GlassButton
                 variant="primary"
                 type="submit"
               >
                 {editingAsset ? 'Update Asset' : 'Create Asset'}
-              </FlatButton>
+              </GlassButton>
 
-              <FlatButton
+              <GlassButton
                 variant="danger"
                 type="button"
                 onClick={resetForm}
               >
                 Cancel
-              </FlatButton>
+              </GlassButton>
             </div>
           </form>
-        </FlatCard>
+        </GlassCard>
       )}
     </div>
   );
