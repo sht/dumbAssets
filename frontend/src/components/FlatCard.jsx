@@ -1,17 +1,22 @@
 import PropTypes from 'prop-types';
 
-const FlatCard = ({ children, className = '', darkMode = false }) => {
+const GlassCard = ({ children, className = '', darkMode = false }) => {
+  const baseClasses = "rounded-2xl border backdrop-blur-md";
+  const themeClasses = darkMode
+    ? "bg-white/10 border-white/20 text-white shadow-lg"
+    : "bg-white/20 border-white/30 text-gray-800 shadow-xl";
+
   return (
-    <div className={darkMode ? `rounded-lg border bg-gray-800 border-gray-700 text-gray-100 ${className}` : `rounded-lg border bg-white border-gray-200 text-gray-800 ${className}`}>
+    <div className={`${baseClasses} ${themeClasses} ${className}`}>
       {children}
     </div>
   );
 };
 
-FlatCard.propTypes = {
+GlassCard.propTypes = {
   children: PropTypes.node.isRequired,
   className: PropTypes.string,
   darkMode: PropTypes.bool
 };
 
-export default FlatCard;
+export default GlassCard;

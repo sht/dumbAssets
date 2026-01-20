@@ -1,6 +1,6 @@
 import PropTypes from 'prop-types';
 
-const FlatInput = ({ label, placeholder, type = 'text', value, onChange, className = '' }) => {
+const GlassInput = ({ label, placeholder, type = 'text', value, onChange, className = '' }) => {
   return (
     <div className="mb-4">
       {label && <label className="block mb-2">{label}</label>}
@@ -9,13 +9,13 @@ const FlatInput = ({ label, placeholder, type = 'text', value, onChange, classNa
         placeholder={placeholder}
         value={value}
         onChange={onChange}
-        className={`w-full p-3 rounded-lg bg-white text-gray-800 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500 ${className}`}
+        className={`w-full p-3 rounded-lg bg-white/50 text-gray-800 border border-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500 backdrop-blur-sm ${className}`}
       />
     </div>
   );
 };
 
-FlatInput.propTypes = {
+GlassInput.propTypes = {
   label: PropTypes.string,
   placeholder: PropTypes.string,
   type: PropTypes.string,
@@ -24,4 +24,4 @@ FlatInput.propTypes = {
   className: PropTypes.string
 };
 
-export default FlatInput;
+export default GlassInput;

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import GlassCard from '../components/GlassCard';
-import GlassButton from '../components/GlassButton';
+import FlatButton from '../components/FlatButton';
 import GlassInput from '../components/GlassInput';
 import { assetService } from '../services/api';
 
@@ -136,16 +136,16 @@ const AssetManager = () => {
         <>
           <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold">Asset Manager</h2>
-            <GlassButton
-              variant="primary"
+            <FlatButton
+              variant="accent"
               onClick={() => {
                 setEditingAsset(null);
                 resetForm();
                 setShowForm(true);
               }}
             >
-              Add New Asset
-            </GlassButton>
+              + Add New Asset
+            </FlatButton>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -158,20 +158,20 @@ const AssetManager = () => {
                 <p className="text-sm">Price: ${asset.price}</p>
 
                 <div className="mt-4 flex space-x-2">
-                  <GlassButton
+                  <FlatButton
                     variant="primary"
                     onClick={() => handleEdit(asset)}
                     className="text-xs"
                   >
                     Edit
-                  </GlassButton>
-                  <GlassButton
+                  </FlatButton>
+                  <FlatButton
                     variant="danger"
                     onClick={() => handleDelete(asset.id)}
                     className="text-xs"
                   >
                     Delete
-                  </GlassButton>
+                  </FlatButton>
                 </div>
               </GlassCard>
             ))}
@@ -239,7 +239,7 @@ const AssetManager = () => {
                 placeholder="Enter asset description..."
                 value={formData.description}
                 onChange={handleInputChange}
-                className="glass-input w-full p-3"
+                className="w-full p-3 rounded-lg bg-white/50 text-gray-800 border border-white/30 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 rows="4"
               />
             </div>
@@ -262,20 +262,20 @@ const AssetManager = () => {
             </div>
 
             <div className="flex space-x-4 pt-4">
-              <GlassButton
+              <FlatButton
                 variant="primary"
                 type="submit"
               >
                 {editingAsset ? 'Update Asset' : 'Create Asset'}
-              </GlassButton>
+              </FlatButton>
 
-              <GlassButton
-                variant="danger"
+              <FlatButton
+                variant="secondary"
                 type="button"
                 onClick={resetForm}
               >
                 Cancel
-              </GlassButton>
+              </FlatButton>
             </div>
           </form>
         </GlassCard>
