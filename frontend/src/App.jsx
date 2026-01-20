@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import GlassCard from './components/GlassCard';
 import FlatButton from './components/FlatButton';
 import AssetManager from './components/AssetManager';
-import { assetService } from './services/api';
+import { assetService, subAssetService } from './services/api';
 import './App.css';
 
 function App() {
@@ -19,23 +19,37 @@ function App() {
     new Date(asset.warranty.expirationDate) > new Date()
   ).length;
 
+  // Calculate sub-assets/components count
+  const [subAssets, setSubAssets] = useState([]);
+  const [totalComponents, setTotalComponents] = useState(0);
+
   useEffect(() => {
     if (activeTab === 'dashboard') {
-      const fetchAssets = async () => {
+      const fetchData = async () => {
         try {
-          const data = await assetService.getAll();
-          setAssets(data);
+          const [assetsData, subAssetsData] = await Promise.all([
+            assetService.getAll(),
+            subAssetService.getAll()
+          ]);
+
+          setAssets(assetsData);
+          setSubAssets(subAssetsData);
+          setTotalComponents(subAssetsData.length);
         } catch (error) {
-          console.error('Error fetching assets for dashboard:', error);
+          console.error('Error fetching dashboard data:', error);
           setAssets([]);
+          setSubAssets([]);
+          setTotalComponents(0);
         } finally {
           setLoadingStats(false);
         }
       };
 
-      fetchAssets();
+      fetchData();
     }
   }, [activeTab]);
+
+  // Remove the duplicate useEffect for fetching assets only
 
   const tabs = [
     { id: 'dashboard', label: 'Dashboard' },
@@ -84,7 +98,7 @@ function App() {
             </GlassCard>
             <GlassCard className="p-6">
               <h3 className="text-lg font-semibold mb-2">Components</h3>
-              <p className="text-3xl font-bold">0</p>
+              <p className="text-3xl font-bold">{totalComponents}</p>
             </GlassCard>
           </div>
         )}
