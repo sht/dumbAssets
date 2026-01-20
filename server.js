@@ -311,14 +311,37 @@ app.get(BASE_PATH + '/service-worker.js', async (req, res) => {
     }
 });
 
-// Serve static files for public assets
-app.use(BASE_PATH + '/', express.static(path.join(PUBLIC_DIR)));
-app.get(BASE_PATH + "/manifest.json", (req, res) => {
-    res.sendFile(path.join(PUBLIC_ASSETS_DIR, "manifest.json"));
-});
-app.get(BASE_PATH + "/asset-manifest.json", (req, res) => {
-    res.sendFile(path.join(PUBLIC_ASSETS_DIR, "asset-manifest.json"));
-});
+// Serve React build files if they exist, otherwise serve old public files
+const reactBuildPath = path.join(__dirname, 'dist');
+if (fs.existsSync(reactBuildPath)) {
+  // Serve React build files
+  app.use(BASE_PATH + '/', express.static(reactBuildPath));
+
+  // API routes should be handled before the catch-all route
+  // The catch-all route should only handle non-API requests
+  app.get(BASE_PATH + '/*', (req, res, next) => {
+    // Don't redirect API requests to index.html
+    if (req.path.startsWith('/api/') ||
+        req.path.startsWith('/login') ||
+        req.path.startsWith('/pin-length') ||
+        req.path.startsWith('/verify-pin') ||
+        req.path.startsWith('/config.js')) {
+      // Let the normal route handlers deal with these
+      next();
+    } else {
+      res.sendFile(path.join(reactBuildPath, 'index.html'));
+    }
+  });
+} else {
+  // Serve static files for public assets (original behavior)
+  app.use(BASE_PATH + '/', express.static(path.join(PUBLIC_DIR)));
+  app.get(BASE_PATH + "/manifest.json", (req, res) => {
+      res.sendFile(path.join(PUBLIC_ASSETS_DIR, "manifest.json"));
+  });
+  app.get(BASE_PATH + "/asset-manifest.json", (req, res) => {
+      res.sendFile(path.join(PUBLIC_ASSETS_DIR, "asset-manifest.json"));
+  });
+}
 
 // Unprotected routes and files (accessible without login)
 app.get(BASE_PATH + '/login', (req, res) => {

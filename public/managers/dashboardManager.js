@@ -680,7 +680,7 @@ export class DashboardManager {
         // Helper function to check if an event should be included based on date filtering
         const shouldIncludeEvent = (eventDate) => {
             if (monthsAhead === 'all') {
-                return eventDate >= now; // Only future events for "All Events"
+                return true; // Include all events regardless of date
             } else if (monthsAhead === 'past') {
                 return eventDate < now; // Only past events
             } else if (monthsAhead === 'specific' && futureLimit && futureLimit.isSpecific) {
@@ -984,7 +984,7 @@ export class DashboardManager {
             // Only include events that match the filtering criteria
             let includeEvent = false;
             if (monthsAhead === 'all') {
-                includeEvent = currentDate >= now; // Only future events for "All Events"
+                includeEvent = true; // Include all events in range
             } else {
                 includeEvent = currentDate >= now && currentDate <= endLimit; // Only future events in range
             }
@@ -1128,7 +1128,7 @@ export class DashboardManager {
                 const specificDate = savedDateRange.substring(9);
                 const specificDateInput = document.getElementById('eventsSpecificDate');
                 const calendarIcon = document.getElementById('eventsCalendarIcon');
-                
+
                 if (specificDateInput) {
                     specificDateInput.value = specificDate;
                 }
@@ -1141,8 +1141,7 @@ export class DashboardManager {
                 // Update the dropdown option text to show the selected date
                 const specificOption = eventsDateRangeSelect.querySelector('option[value="specific"]');
                 if (specificOption && specificDate) {
-                    // Use formatDate utility to properly handle the date without timezone issues
-                    specificOption.textContent = formatDate(specificDate);
+                    specificOption.textContent = this.formatDate(specificDate);
                 }
             } else {
                 eventsDateRangeSelect.value = savedDateRange;
